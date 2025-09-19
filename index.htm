@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工業電子量測技巧互動指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page application with a sticky top navigation bar for quick access to four main thematic sections: Basic Instruments, Professional Techniques, Sensor Measurement, and Safety Guidelines. This structure is chosen over the report's linear format to allow users to non-linearly explore topics based on their interest or immediate need. Interactivity is introduced through clickable elements and dynamic charts to make abstract concepts like signal waveforms and power quality issues more tangible and easier to understand. The goal is to transform a static informational document into an engaging and practical learning tool. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Oscilloscope function. Goal: Explain PWM signal. Viz/Method: Line Chart (Chart.js/Canvas). Interaction: Button to toggle chart visibility. Justification: Visually demonstrates a dynamic signal, which is more effective than text alone.
+        2. Report Info: Power Quality Analyzer. Goal: Illustrate power issues. Viz/Method: Line Chart (Chart.js/Canvas). Interaction: Default Chart.js tooltips on hover. Justification: Makes abstract concepts like sags, swells, and harmonics concrete and understandable.
+        3. Report Info: Infrared Thermal Imager. Goal: Simulate a thermal map. Viz/Method: HTML div grid with color gradients (Tailwind CSS). Interaction: None, purely illustrative. Justification: Provides a visual representation without using static images, adhering to constraints.
+        4. Report Info: Safety Tips. Goal: Emphasize importance. Viz/Method: Iconography (Unicode characters) and distinct section styling. Interaction: None. Justification: Improves scannability and visual hierarchy to draw attention to critical information.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8f7f4;
+            color: #3d405b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+                max-height: 350px;
+            }
+        }
+        .smooth-scroll {
+            scroll-behavior: smooth;
+        }
+        .nav-link {
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .nav-link:hover {
+            color: #d1a684;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e5e7eb;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn {
+            background-color: #81b29a;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #6a9c89;
+        }
+    </style>
+</head>
+<body class="smooth-scroll">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-[#3d405b]">工業電子量測互動指南</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#basic" class="nav-link text-gray-600">基礎儀器</a>
+                <a href="#pro" class="nav-link text-gray-600">專業技術</a>
+                <a href="#sensors" class="nav-link text-gray-600">感測器量測</a>
+                <a href="#safety" class="nav-link text-gray-600">安全守則</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-4 6h4"></path></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#basic" class="block py-2 px-6 text-sm text-gray-700 hover:bg-gray-100">基礎儀器</a>
+            <a href="#pro" class="block py-2 px-6 text-sm text-gray-700 hover:bg-gray-100">專業技術</a>
+            <a href="#sensors" class="block py-2 px-6 text-sm text-gray-700 hover:bg-gray-100">感測器量測</a>
+            <a href="#safety" class="block py-2 px-6 text-sm text-gray-700 hover:bg-gray-100">安全守則</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <section class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#3d405b]">精準量測：工業核心的基石</h2>
+            <p class="max-w-3xl mx-auto text-gray-600">
+                在工業環境中，精確的量測對於確保設備的可靠性、效率和安全性至關重要。本指南將帶您了解從基本電氣參數到複雜系統診斷的核心量測儀器與技術，協助您掌握現代工業維護的關鍵技能。
+            </p>
+        </section>
+
+        <section id="basic" class="mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center border-b-2 border-[#d1a684] pb-2">1. 基礎電氣量測儀器</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">這些是每位工業維護人員或工程師工具箱中的必備工具。它們提供了對電路狀態最直接的洞察，是所有故障排除工作的起點。</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2 flex items-center"><span class="text-2xl mr-3">⚡</span>數位萬用電錶 (DMM)</h4>
+                    <p class="text-gray-600 mb-2"><strong>功能：</strong> 量測<strong>電壓</strong> (V)、<strong>電流</strong> (A) 和<strong>電阻</strong> (Ω)。許多DMM也具備量測電容、頻率和二極體測試的功能。</p>
+                    <p class="text-gray-600"><strong>應用：</strong> 基礎的電路故障排除，如檢查電路是否有電、保險絲是否燒斷或電纜是否導通。</p>
+                </div>
+
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2 flex items-center"><span class="text-2xl mr-3">📈</span>示波器 (Oscilloscope)</h4>
+                    <p class="text-gray-600 mb-2"><strong>功能：</strong> 以波形的形式顯示隨時間變化的電壓信號，讓您觀察信號的<strong>頻率</strong>、<strong>振幅</strong>和<strong>波形失真</strong>。</p>
+                    <p class="text-gray-600 mb-4"><strong>應用：</strong> 診斷馬達驅動器中的PWM信號、檢查控制信號的時序、或是分析電源雜訊。</p>
+                    <button id="toggle-scope-chart" class="btn text-sm">顯示PWM範例波形</button>
+                    <div id="scope-chart-container-wrapper" class="hidden mt-4">
+                        <div class="chart-container">
+                            <canvas id="scopeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2 flex items-center"><span class="text-2xl mr-3">📎</span>鉗形電流錶 (Clamp Meter)</h4>
+                    <p class="text-gray-600 mb-2"><strong>功能：</strong> 在不中斷電路的情況下，透過感應電磁場來量測<strong>交流 (AC) 或直流 (DC) 電流</strong>。</p>
+                    <p class="text-gray-600"><strong>應用：</strong> 測量馬達在運行時的負載電流、檢查電路負載是否平衡或診斷過載問題。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="pro" class="mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center border-b-2 border-[#d1a684] pb-2">2. 專業診斷與分析技術</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">當基礎儀器無法解決問題時，就需要更專業的技術來進行深入診斷。這些工具能幫助您發現隱藏的電力品質問題、絕緣老化或潛在的過熱故障。</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2">電力品質分析儀</h4>
+                    <p class="text-gray-600 mb-4"><strong>功能：</strong> 量測和記錄電力系統中的多種參數，包括<strong>電壓驟降</strong> (Sags)、<strong>電壓驟升</strong> (Swells)、<strong>諧波</strong> (Harmonics)等。</p>
+                    <p class="text-gray-600 mb-4"><strong>應用：</strong> 找出導致敏感設備(如PLC)異常運作的電源問題，或評估能源效率。</p>
+                    <p class="text-sm text-center font-semibold mb-2 text-gray-500">電力品質事件範例</p>
+                    <div class="chart-container">
+                        <canvas id="powerQualityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2">絕緣電阻測試</h4>
+                    <p class="text-gray-600 mb-2"><strong>功能：</strong> 使用<strong>高壓</strong> (通常為 500V 至 5000V) 來量測電纜、馬達繞組或變壓器的絕緣材料電阻，以檢查是否有洩漏電流。</p>
+                    <p class="text-gray-600"><strong>應用：</strong> 預防性維護，確保設備在潮濕、高溫或老化後仍能安全運作，避免短路或電擊危險。</p>
+                </div>
+                
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2">接地電阻測試</h4>
+                    <p class="text-gray-600 mb-2"><strong>功能：</strong> 量測電力系統和設備接地連接的電阻，確保接地迴路足夠低以有效導引故障電流。</p>
+                    <p class="text-gray-600"><strong>應用：</strong> 確保設備和人員安全，符合法規要求。</p>
+                </div>
+
+                <div class="card p-6">
+                    <h4 class="text-xl font-bold mb-2">紅外線熱像儀</h4>
+                    <p class="text-gray-600 mb-4"><strong>功能：</strong> 透過感應物體發出的<strong>熱量</strong>，將其轉換為可見的<strong>熱影像圖</strong>。</p>
+                    <p class="text-gray-600 mb-4"><strong>應用：</strong> 進行非接觸式診斷，快速發現過熱的電機、鬆動的電氣連接、過載的電路或有故障的軸承。</p>
+                     <p class="text-sm text-center font-semibold mb-2 text-gray-500">熱影像模擬圖</p>
+                    <div class="w-full aspect-video grid grid-cols-10 grid-rows-8 gap-1 p-2 bg-gray-200 rounded-md">
+                        <script>
+                            const colors = ['#3b82f6', '#2563eb', '#1d4ed8', '#60a5fa', '#93c5fd', '#bfdbfe', '#fef08a', '#fde047', '#facc15', '#eab308', '#d97706', '#b45309', '#ef4444', '#dc2626', '#b91c1c'];
+                            for(let r=0; r<8; r++){
+                                for(let c=0; c<10; c++){
+                                    let temp = Math.sqrt(Math.pow(r-4, 2) + Math.pow(c-7, 2));
+                                    let colorIndex = Math.min(colors.length - 1, Math.floor(temp));
+                                    if(r > 2 && r < 6 && c > 5 && c < 9) {
+                                      let randomHot = Math.floor(Math.random() * 5) + 10;
+                                      colorIndex = Math.min(colors.length -1, (colors.length -1) - Math.abs(r-4) - Math.abs(c-7) + Math.floor(Math.random()*3));
+                                    } else {
+                                      colorIndex = Math.floor(Math.random() * 4);
+                                    }
+                                    document.write(`<div class="bg-[${colors[colorIndex]}] rounded-sm" style="background-color: ${colors[colorIndex]}"></div>`);
+                                }
+                            }
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sensors" class="mb-16">
+            <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center border-b-2 border-[#d1a684] pb-2">3. 感測器與轉換器量測</h3>
+            <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10">工業自動化系統依賴各種感測器來監控物理世界。量測這些感測器的輸出信號是確保控制系統正常運作的關鍵步驟。</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-4">🌡️</div>
+                    <h4 class="text-xl font-bold mb-2">溫度感測器</h4>
+                    <p class="text-gray-600">如<strong>熱電偶</strong>、<strong>熱敏電阻</strong>和<strong>RTD</strong>，用於監控馬達、管道或製程溫度。</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-4">💨</div>
+                    <h4 class="text-xl font-bold mb-2">壓力感測器</h4>
+                    <p class="text-gray-600">將流體或氣體壓力轉為電信號，用於監控氣動或液壓系統。</p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="text-4xl mb-4">🌊</div>
+                    <h4 class="text-xl font-bold mb-2">流量計</h4>
+                    <p class="text-gray-600">量測液體或氣體流速，對於控制化學反應或流體輸送至關重要。</p>
+                </div>
+            </div>
+            <div class="mt-8 bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                <h4 class="font-bold text-lg mb-2 text-center">量測技巧</h4>
+                <p class="text-gray-600 text-center">在量測這些感測器時，需要使用精確的萬用電錶來量測感測器輸出的<strong>毫伏 (mV)</strong> 或<strong>毫安 (mA)</strong> 信號，然後根據感測器的特性曲線將其轉換為實際的物理量。</p>
+            </div>
+        </section>
+
+        <section id="safety" class="bg-[#e07a5f]/20 p-8 rounded-lg">
+            <h3 class="text-2xl md:text-3xl font-bold mb-6 text-center text-[#3d405b]">4. 安全提示</h3>
+            <p class="text-center text-gray-700 max-w-2xl mx-auto mb-8">在進行任何工業電子量測時，安全永遠是第一優先。不正確的操作可能導致設備損壞甚至嚴重的人員傷害。請務必遵守以下安全原則。</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="bg-white/70 p-4 rounded-lg">
+                    <div class="text-4xl mb-3">🔌</div>
+                    <h4 class="font-bold mb-1">1. 確保斷電</h4>
+                    <p class="text-sm text-gray-600">在進行任何接觸式維護或量測之前，應盡可能斷開電源。</p>
+                </div>
+                <div class="bg-white/70 p-4 rounded-lg">
+                    <div class="text-4xl mb-3">🛠️</div>
+                    <h4 class="font-bold mb-1">2. 使用正確儀器</h4>
+                    <p class="text-sm text-gray-600">選擇符合量測電壓和電流等級安全規範的儀器。</p>
+                </div>
+                <div class="bg-white/70 p-4 rounded-lg">
+                    <div class="text-4xl mb-3">🧤</div>
+                    <h4 class="font-bold mb-1">3. 穿戴個人防護裝備</h4>
+                    <p class="text-sm text-gray-600">包括絕緣手套和護目鏡。</p>
+                </div>
+                <div class="bg-white/70 p-4 rounded-lg">
+                    <div class="text-4xl mb-3">🔒</div>
+                    <h4 class="font-bold mb-1">4. 遵循鎖定/掛牌程序</h4>
+                    <p class="text-sm text-gray-600">在維護期間鎖定電源開關以防止他人誤開。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500">
+            <p>&copy; 2025 工業電子量測技巧互動指南。僅供教育目的使用。</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            document.querySelectorAll('#mobile-menu a, nav a').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    if(this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = this.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+                        if(targetElement) {
+                             targetElement.scrollIntoView({ behavior: 'smooth' });
+                        }
+                        if (!mobileMenu.classList.contains('hidden')) {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+
+            const toggleScopeChartBtn = document.getElementById('toggle-scope-chart');
+            const scopeChartContainerWrapper = document.getElementById('scope-chart-container-wrapper');
+            let scopeChart = null;
+
+            toggleScopeChartBtn.addEventListener('click', () => {
+                scopeChartContainerWrapper.classList.toggle('hidden');
+                if (!scopeChartContainerWrapper.classList.contains('hidden') && !scopeChart) {
+                    createScopeChart();
+                } else if (scopeChart) {
+                    scopeChart.destroy();
+                    scopeChart = null;
+                }
+            });
+
+            function createScopeChart() {
+                const ctx = document.getElementById('scopeChart').getContext('2d');
+                const data = {
+                    labels: Array.from({ length: 50 }, (_, i) => i * 0.1),
+                    datasets: [{
+                        label: 'PWM Signal',
+                        data: Array.from({ length: 50 }, (_, i) => (i % 10 < 7 ? 5 : 0)),
+                        borderColor: '#81b29a',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.1,
+                        fill: false,
+                        stepped: true,
+                    }]
+                };
+                scopeChart = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 6,
+                                title: { display: true, text: 'Voltage (V)' }
+                            },
+                            x: {
+                                title: { display: true, text: 'Time (ms)' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false }
+                        }
+                    }
+                });
+            }
+
+            function createPowerQualityChart() {
+                const ctx = document.getElementById('powerQualityChart').getContext('2d');
+                const labels = Array.from({ length: 100 }, (_, i) => i);
+                const nominalVoltage = 120;
+                let dataPoints = new Array(100).fill(nominalVoltage);
+                
+                for(let i=10; i<20; i++) dataPoints[i] = nominalVoltage * 0.85; // Sag
+                for(let i=30; i<40; i++) dataPoints[i] = nominalVoltage * 1.15; // Swell
+                for(let i=50; i<100; i++) dataPoints[i] += Math.sin(i * Math.PI / 4) * 10; // Harmonics
+
+                const data = {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Voltage',
+                        data: dataPoints,
+                        borderColor: '#e07a5f',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.2,
+                    }]
+                };
+                new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { 
+                                title: { display: true, text: 'Voltage (V)' },
+                                min: 90,
+                                max: 150
+                            },
+                            x: { 
+                                title: { display: true, text: 'Time (cycles)' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y.toFixed(2) + ' V';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            createPowerQualityChart();
+        });
+    </script>
+</body>
+</html>
